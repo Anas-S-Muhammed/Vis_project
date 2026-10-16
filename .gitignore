@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+data/
+results/
+!results/.gitkeep
+reports/
+ledger/*.parquet
+dist/
+.eggs/
+*.egg-info/
+.env
+.DS_Store

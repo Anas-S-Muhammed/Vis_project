@@ -1,0 +1,15 @@
+<mediawiki xmlns="http://www.mediawiki.org/xml-export-0.11/">
+  <page>
+    <id>1</id><title>Alpha</title><ns>0</ns>
+    <revision><id>101</id><timestamp>2020-01-01T00:00:00Z</timestamp><text xml:space="preserve">Alpha links to [[Beta]] only.</text></revision>
+    <revision><id>102</id><timestamp>2021-01-01T00:00:00Z</timestamp><text xml:space="preserve">Alpha links to [[Beta]] and [[Gamma]].</text></revision>
+  </page>
+  <page>
+    <id>2</id><title>Beta</title><ns>0</ns>
+    <revision><id>201</id><timestamp>2020-01-01T00:00:00Z</timestamp><text xml:space="preserve">Beta is a target.</text></revision>
+  </page>
+  <page>
+    <id>3</id><title>Gamma</title><ns>0</ns>
+    <revision><id>301</id><timestamp>2022-01-01T00:00:00Z</timestamp><text xml:space="preserve">Gamma is new.</text></revision>
+  </page>
+</mediawiki>
