@@ -12,5 +12,3 @@ def export_openapi(app, path: str = "docs/openapi.json"):
     except Exception as e:
         p.write_text('{"error": "%s"}' % e)
     return p
-EOF
-echo ok

@@ -19,5 +19,3 @@ def detect():
     hw_path.parent.mkdir(exist_ok=True)
     hw_path.write_text(json.dumps(hw, indent=2))
     return hw
-EOF
-echo ok

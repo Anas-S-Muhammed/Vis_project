@@ -13,5 +13,3 @@ class GraphSAGE(nn.Module):
 
     def forward(self, x_self, x_neigh_mean):
         return F.relu(self.lin_self(x_self) + self.lin_neigh(x_neigh_mean))
-EOF
-echo done
