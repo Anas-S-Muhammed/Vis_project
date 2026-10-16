@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HINDSIGHT</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --fg: #e6e3dd;
+    --accent: #c9a227;
+    --confirmed: #5fb37a;
+    --muted: #8a857e;
+    --grid: 8px;
+  }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family: "EB Garamond", serif; }
+  #map { position:fixed; inset:0; }
+  .panel { position:fixed; right:16px; top:16px; width:320px; padding:16px; background:rgba(11,13,16,0.85); border:1px solid #222; }
+  .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <canvas id="map"></canvas>
+  <aside class="panel">
+    <h1>HINDSIGHT</h1>
+    <p class="mono">2D distance is an approximation. Layout fidelity: not measured.</p>
+  </aside>
+  <script>
+    const c = document.getElementById("map");
+    const ctx = c.getContext("2d");
+    function resize(){ c.width=innerWidth; c.height=innerHeight; draw(); }
+    function draw(){
+      ctx.fillStyle="#0b0d10"; ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle="#c9a227";
+      for(let i=0;i<2000;i++){ ctx.fillRect(Math.random()*c.width, Math.random()*c.height, 1.5,1.5); }
+    }
+    addEventListener("resize", resize); resize();
+  </script>
+</body>
+</html>
