@@ -1,0 +1,13 @@
+import os, sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
+from datetime import datetime
+from pathlib import Path
+import tempfile
+from hindsight.contracts.models import PredictionRecord
+from hindsight.ledger import write_ledger
+
+def test_ledger(tmp_path):
+    recs = [PredictionRecord(source_id=1,source_title="A",target_id=2,target_title="B",raw_score=0.5,calibrated_probability=0.4,model_id="m",snapshot_date="20200101")]
+    p = write_ledger(recs, tmp_path)
+    assert p.exists()
+    assert (tmp_path / (p.stem + ".sha256")).exists()
