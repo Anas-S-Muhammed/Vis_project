@@ -26,3 +26,8 @@ def article(article_id: int) -> dict:
         "lead_text": "",
         "attribution": "Wikipedia, CC BY-SA",
     }
+
+
+@app.get("/predictions/{article_id}")
+def predictions(article_id: int) -> dict:
+    return {"article_id": article_id, "predictions": []}
