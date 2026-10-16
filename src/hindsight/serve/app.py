@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 from fastapi import FastAPI
 
-from hindsight.contracts.models import HealthStatus
+from hindsight.contracts.models import ArticleDetail, HealthStatus, PredictionList
 
 app = FastAPI(title="HINDSIGHT API")
 
@@ -19,20 +19,24 @@ def health() -> dict:
 
 @app.get("/article/{article_id}")
 def article(article_id: int) -> dict:
-    return {
-        "schema_version": 1,
-        "article_id": article_id,
-        "title": f"article-{article_id}",
-        "lead_text": "",
-        "attribution": "Wikipedia, CC BY-SA",
-    }
+    payload = ArticleDetail(
+        article_id=article_id,
+        title=f"article-{article_id}",
+        lead_text="",
+        attribution="Wikipedia, CC BY-SA",
+    )
+    return payload.model_dump()
 
 
 @app.get("/predictions/{article_id}")
 def predictions(article_id: int) -> dict:
-    return {"article_id": article_id, "predictions": []}
+    payload = PredictionList(article_id=article_id, predictions=[])
+    return payload.model_dump()
 
-@app.get('/scoreboard')
-def scoreboard():
+
+@app.get("/scoreboard")
+def scoreboard() -> dict:
     from hindsight.layout.scoreboard import Scoreboard
-    return Scoreboard(total=0,confirmed=0,missed=0,precision=0.0).__dict__
+
+    payload = Scoreboard(total=0, confirmed=0, missed=0, precision=0.0)
+    return payload.__dict__
