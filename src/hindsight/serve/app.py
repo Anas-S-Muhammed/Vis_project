@@ -31,3 +31,8 @@ def article(article_id: int) -> dict:
 @app.get("/predictions/{article_id}")
 def predictions(article_id: int) -> dict:
     return {"article_id": article_id, "predictions": []}
+
+@app.get('/scoreboard')
+def scoreboard():
+    from hindsight.layout.scoreboard import Scoreboard
+    return Scoreboard(total=0,confirmed=0,missed=0,precision=0.0).__dict__

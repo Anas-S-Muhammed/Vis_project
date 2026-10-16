@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HINDSIGHT</title>
+<style>body{background:#0b0d10;color:#e6e3dd;font:14px/1.4 "EB Garamond",serif}</style>
+</head>
+<body>
+<h1>HINDSIGHT</h1>
+<div id="sb">scoreboard: not measured</div>
+<script src="hindsight.js"></script>
+</body>
+</html>
+EOF
+cat > web/hindsight.js << 'EOF'
+async function loadSB(){
+  try{
+    const r=await fetch('/api/scoreboard'); // proxied
+    if(!r.ok)return;
+    const j=await r.json();
+    document.getElementById('sb').textContent='scoreboard: total='+j.total+' conf='+j.confirmed+' miss='+j.missed+' prec='+j.precision.toFixed(2);
+  }catch(e){}
+}
+loadSB();
+EOF
+echo ok

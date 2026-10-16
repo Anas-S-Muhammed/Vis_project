@@ -1,0 +1,1 @@
+﻿async function loadSB(){try{const r=await fetch("/api/scoreboard"); if(!r.ok)return; const j=await r.json(); const el=document.getElementById("sb"); if(el) el.textContent="scoreboard: total="+j.total+" conf="+j.confirmed+" miss="+j.missed+" prec="+j.precision.toFixed(2);}catch(e){}}; loadSB();
