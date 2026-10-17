@@ -1,0 +1,114 @@
+"""Bronze stage: per-revision link events.
+
+Streams a MediaWiki XML dump and writes Parquet of raw link events.
+The bronze schema is internal to Layer 1 (bronze -> silver); the cross-layer
+contract (src/hindsight/contracts/models.py) begins at silver, where every
+target has been resolved to a numeric page id.
+
+Schema (explicit, committed here):
+  source_id          int64   Wikipedia page id of the source article
+  target_title       string  unresolved link target as it appears in wikitext
+  revision_id        int64   revision id in which this event was observed
+  revision_timestamp timestamp(us, UTC)  revision timestamp
+  present            bool    True = link appears in this revision's wikitext;
+                               False = link was present before and is now gone
+
+Idempotent: re-running overwrites the bronze directory with identical output.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+from typing import Iterable, Iterator
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "src")))
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from hindsight.ingest.parse import Page, extract_links, iter_pages
+
+BRONZE_SCHEMA = pa.schema(
+    [
+        pa.field("source_id", pa.int64()),
+        pa.field("target_title", pa.string()),
+        pa.field("revision_id", pa.int64()),
+        pa.field("revision_timestamp", pa.timestamp("us", tz="UTC")),
+        pa.field("present", pa.bool_()),
+    ]
+)
+
+
+def iter_link_events(pages: Iterable[Page]) -> Iterator[dict]:
+    """Yield one event dict per (revision, link) presence toggle.
+
+    A link that appears for the first time yields present=True; a link that
+    was present and is absent in this revision yields present=False. This is
+    the raw event stream from which link lifetimes are derived.
+    """
+    present: set[str] = set()
+    for page in pages:
+        if page.namespace != 0:
+            continue
+        for rev in sorted(page.revisions, key=lambda r: r.timestamp):
+            links = set(extract_links(rev.text))
+            for t in links:
+                if t not in present:
+                    present.add(t)
+                    yield {
+                        "source_id": page.page_id,
+                        "target_title": t,
+                        "revision_id": rev.rev_id,
+                        "revision_timestamp": rev.timestamp,
+                        "present": True,
+                    }
+            for t in list(present):
+                if t not in links:
+                    present.discard(t)
+                    yield {
+                        "source_id": page.page_id,
+                        "target_title": t,
+                        "revision_id": rev.rev_id,
+                        "revision_timestamp": rev.timestamp,
+                        "present": False,
+                    }
+
+
+def build_bronze(dump_path: str | Path, out_dir: str | Path, workers: int = 1) -> Path:
+    """Parse a dump into bronze link-event Parquet. Returns the output directory."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    events = list(iter_link_events(iter_pages(str(dump_path))))
+    table = pa.Table.from_pylist(events, schema=BRONZE_SCHEMA)
+    pq.write_table(table, out_dir / "link_events.parquet")
+
+    # Partitioned copy by year for downstream time-windowed filtering.
+    part_dir = out_dir / "partitioned"
+    part_dir.mkdir(exist_ok=True)
+    df = table.to_pandas()
+    df["year"] = df["revision_timestamp"].dt.year
+    for year, sub in df.groupby("year"):
+        sub = sub.drop(columns=["year"])
+        pq.write_table(
+            pa.Table.from_pandas(sub, preserve_index=False),
+            part_dir / f"year={year}.parquet",
+        )
+    return out_dir
+
+
+def load_bronze_events(out_dir: str | Path) -> list[dict]:
+    """Load bronze events as plain dicts (small-scale helper for tests/pipeline)."""
+    return pq.read_table(Path(out_dir) / "link_events.parquet").to_pylist()
+
+
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dump", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--workers", type=int, default=1)
+    args = ap.parse_args()
+    build_bronze(args.dump, args.out, workers=args.workers)

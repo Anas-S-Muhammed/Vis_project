@@ -1,0 +1,50 @@
+# Tier configuration for HINDSIGHT.
+# Every stage is parameterized by tier; nothing is hard-coded.
+tier: S            # S (Simple English), M (English slice), L (full English)
+data:
+  wiki: simple_en  # source identifier used for dump filenames
+  max_pages: null  # null = all pages in dump
+  sample_frac: 1.0 # fraction of pages to parse (1.0 = all)
+  min_link_window_positives: 500  # DECIDE: aim for at least this many positives in test window
+windows:
+  T0: "2020-01-01T00:00:00Z"
+  T1: "2021-06-01T00:00:00Z"
+  T2: "2022-01-01T00:00:00Z"
+ingest:
+  dump_dir: data/raw
+  checksums: data/raw/CHECKSUMS.sha256
+  workers: 4
+  vandalism_window_days: 7
+  bot_users: [123456789]  # user ids flagged as bots; empty list = detect by name heuristics
+  min_text_len: 5
+transform:
+  bronze_dir: data/bronze
+  silver_dir: data/silver
+  gold_dir: data/gold
+  text_snapshot_fields: ["title", "lead_text"]
+layout:
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  embedding_dim: 384
+  float16: true
+  ann_backend: "hnswlib"  # hnswlib | faiss
+  ann_M: 16
+  ann_ef_construction: 200
+  ann_ef_query: 50
+  layout_method: "umap"  # umap | pacmap | tsne
+  layout_seed: 42
+  n_neighbors: 15
+  min_dist: 0.1
+  cluster_levels: [0, 1]
+  hdbscan_min_cluster_size: 30
+eval:
+  seeds: [0, 1, 2]
+  k_retrieval: 200
+  negative_types: ["random", "degree", "embedding", "mixed"]
+  bootstrap_n: 200
+  ci_alpha: 0.95
+  leakage_seed: 999
+serving:
+  host: "0.0.0.0"
+  port: 8000
+  artifact_dir: data/gold
+  cache_ttl_s: 300
