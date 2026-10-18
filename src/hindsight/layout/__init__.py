@@ -1,1 +1,1 @@
-﻿from .layout import reduce_tsne, knn_preservation, trustworthiness, continuity
+﻿from .layout import continuity, knn_preservation, reduce_tsne, trustworthiness

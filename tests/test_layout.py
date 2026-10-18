@@ -1,5 +1,8 @@
 ﻿import numpy as np
-from hindsight.layout.layout import reduce_tsne, knn_preservation, trustworthiness
+
+from hindsight.layout.layout import knn_preservation, reduce_tsne, trustworthiness
+
+
 def test_layout():
     rng=np.random.RandomState(0)
     X=rng.randn(40,8)

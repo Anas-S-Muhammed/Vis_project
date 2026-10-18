@@ -1,4 +1,4 @@
-from hindsight.ingest.parse import Page, Revision, iter_pages
+from hindsight.ingest.parse import iter_pages
 from hindsight.transform.link_lifetimes import build_lifetimes
 
 FIX = __import__("os").path.join(__import__("os").path.dirname(__file__), "fixtures", "tiny_wiki.xml")

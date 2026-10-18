@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -23,8 +23,8 @@ class LinkLifetime(_Base):
     target_id: int
     born_revision_id: int
     born_at: datetime
-    died_revision_id: Optional[int] = None
-    died_at: Optional[datetime] = None
+    died_revision_id: int | None = None
+    died_at: datetime | None = None
     bot_revision: bool = False
     vandalism_filtered: bool = False
 
@@ -35,7 +35,7 @@ class Page(_Base):
     title: str
     namespace: int
     is_redirect: bool = False
-    created_at: Optional[datetime] = None
+    created_at: datetime | None = None
 
     @property
     def is_article(self) -> bool:
@@ -96,8 +96,8 @@ class MapPoint(_Base):
     y: float
     cluster_l0: int
     cluster_l1: int
-    label_l0: Optional[str] = None
-    label_l1: Optional[str] = None
+    label_l0: str | None = None
+    label_l1: str | None = None
 
 
 class ClusterLabel(_Base):
@@ -123,12 +123,12 @@ class EvalReport(_Base):
     schema_version: int = 1
     metric: str
     value: float
-    lower: Optional[float] = None
-    upper: Optional[float] = None
+    lower: float | None = None
+    upper: float | None = None
     seeds: list[int] = Field(default_factory=list)
     negative_type: Literal["random", "degree", "embedding", "mixed"] = "mixed"
-    stratum: Optional[str] = None
-    model_id: Optional[str] = None
+    stratum: str | None = None
+    model_id: str | None = None
 
 
 class SearchRequest(_Base):
@@ -142,9 +142,9 @@ class SearchResult(_Base):
     article_id: int
     title: str
     score: float
-    cluster_l0: Optional[int] = None
-    x: Optional[float] = None
-    y: Optional[float] = None
+    cluster_l0: int | None = None
+    x: float | None = None
+    y: float | None = None
 
 
 class SearchResponse(_Base):
@@ -160,7 +160,7 @@ class ArticleDetail(_Base):
     article_id: int
     title: str
     lead_text: str
-    born_at: Optional[datetime] = None
+    born_at: datetime | None = None
     attribution: str
 
 
@@ -195,5 +195,5 @@ class LedgerStatus(_Base):
 class HealthStatus(_Base):
     schema_version: int = 1
     status: str = "ok"
-    artifact_manifest_hash: Optional[str] = None
+    artifact_manifest_hash: str | None = None
     version: str = "0.1.0"

@@ -1,9 +1,8 @@
 """Structural link-prediction heuristics."""
 
-from typing import Dict, Set
 
 
-def common_neighbors(adj: Dict[int, Set[int]], u: int, v: int) -> int:
+def common_neighbors(adj: dict[int, set[int]], u: int, v: int) -> int:
     return len(adj.get(u, set()) & adj.get(v, set()))
 
 

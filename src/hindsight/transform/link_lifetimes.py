@@ -1,8 +1,7 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta
-from typing import Dict, List, Tuple
+from datetime import datetime
 
-from hindsight.ingest.parse import Page, Revision, extract_links
+from hindsight.ingest.parse import Page, extract_links
 
 
 @dataclass
@@ -16,11 +15,11 @@ class Lifetime:
     died_at: datetime | None = None
 
 
-def build_lifetimes(pages: List[Page], source_to_id: Dict[str, int],
-                    vandalism_window_days: int = 3) -> List[Lifetime]:
+def build_lifetimes(pages: list[Page], source_to_id: dict[str, int],
+                    vandalism_window_days: int = 3) -> list[Lifetime]:
     titles = {p.title: p for p in pages}
     # map title->page id via provided
-    result: List[Lifetime] = []
+    result: list[Lifetime] = []
     for src in pages:
         if src.namespace != 0:
             continue
@@ -29,7 +28,7 @@ def build_lifetimes(pages: List[Page], source_to_id: Dict[str, int],
             continue
         # reconstruct per-link presence across revisions
         # current present set
-        present: Dict[str, Tuple[int, datetime]] = {}  # target -> (rev_id, ts)
+        present: dict[str, tuple[int, datetime]] = {}  # target -> (rev_id, ts)
         revisions = sorted(src.revisions, key=lambda r: r.timestamp)
         # track last seen presence for died detection
         # We'll process revision by revision

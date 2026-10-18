@@ -1,7 +1,9 @@
 ﻿import pytest
+
 torch = pytest.importorskip("torch")
-from hindsight.models.two_tower import TwoTower
 from hindsight.models.calibration import TemperatureScaler
+from hindsight.models.two_tower import TwoTower
+
 
 def test_two_tower_shape():
     m=TwoTower(vocab=10,dim=4)

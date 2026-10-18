@@ -1,5 +1,7 @@
-﻿from hindsight.ingest.parse import extract_links, iter_pages
-import os
+﻿import os
+
+from hindsight.ingest.parse import extract_links, iter_pages
+
 FIX = os.path.join(os.path.dirname(__file__), "fixtures", "tiny_wiki.xml")
 
 def test_extract_links():

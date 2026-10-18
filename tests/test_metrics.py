@@ -1,4 +1,6 @@
-﻿from hindsight.eval.metrics import mrr, hits_at, auc
+﻿from hindsight.eval.metrics import auc, hits_at, mrr
+
+
 def test_mrr():
     assert abs(mrr([1,2,4]) - (1+0.5+0.25)/3) < 1e-9
 def test_hits():

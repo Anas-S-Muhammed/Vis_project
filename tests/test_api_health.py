@@ -1,7 +1,12 @@
-﻿from fastapi.testclient import TestClient
-import sys, os
+﻿import os
+import sys
+
+from fastapi.testclient import TestClient
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
 from hindsight.serve.app import app
+
+
 def test_health():
     c = TestClient(app)
     r = c.get("/health")

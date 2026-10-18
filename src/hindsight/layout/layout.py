@@ -1,10 +1,7 @@
 """Layout and fidelity metrics (no LLM labels)."""
 
-from typing import Tuple
 
-import numpy as np
 from sklearn.manifold import TSNE
-from sklearn.metrics import pairwise_distances
 
 
 def reduce_tsne(X, seed=42, perplexity=30.0):

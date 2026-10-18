@@ -2,9 +2,9 @@
 
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Iterable, List
 
 _NS = "{http://www.mediawiki.org/xml-export-0.11/}"
 _LINK_RE = re.compile(r"\[\[([^\]|#]+)")
@@ -22,10 +22,10 @@ class Page:
     page_id: int
     title: str
     namespace: int
-    revisions: List[Revision] = field(default_factory=list)
+    revisions: list[Revision] = field(default_factory=list)
 
 
-def extract_links(text: str) -> List[str]:
+def extract_links(text: str) -> list[str]:
     if not text:
         return []
     seen = set()
