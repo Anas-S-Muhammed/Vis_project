@@ -48,10 +48,12 @@ def iter_link_events(pages: Iterable[Page]) -> Iterator[dict]:
     was present and is absent in this revision yields present=False. This is
     the raw event stream from which link lifetimes are derived.
     """
-    present: set[str] = set()
     for page in pages:
         if page.namespace != 0:
             continue
+        # Link state belongs to one source article. Sharing it across pages
+        # creates false removals when a target is absent from the next page.
+        present: set[str] = set()
         for rev in sorted(page.revisions, key=lambda r: r.timestamp):
             links = set(extract_links(rev.text))
             for t in links:
