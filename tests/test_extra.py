@@ -1,8 +1,6 @@
 import pytest
 
 torch = pytest.importorskip("torch")
-import torch
-
 from hindsight.models.gnn import GraphSAGE
 
 

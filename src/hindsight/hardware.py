@@ -10,7 +10,7 @@ def detect():
     hw = {"platform": platform.platform()}
     try:
         out = subprocess.run(
-            ["systeminfo"], capture_output=True, text=True, timeout=10, shell=True
+            ["systeminfo"], check=False, capture_output=True, text=True, timeout=10, shell=True
         )
         hw["raw"] = out.stdout[-2000:] if out.stdout else ""
     except (OSError, subprocess.SubprocessError) as e:

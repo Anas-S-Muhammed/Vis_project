@@ -17,7 +17,7 @@ class Lifetime:
 
 def build_lifetimes(pages: list[Page], source_to_id: dict[str, int],
                     vandalism_window_days: int = 3) -> list[Lifetime]:
-    titles = {p.title: p for p in pages}
+    {p.title: p for p in pages}
     # map title->page id via provided
     result: list[Lifetime] = []
     for src in pages:
@@ -45,7 +45,7 @@ def build_lifetimes(pages: list[Page], source_to_id: dict[str, int],
                 # vandalism filter: vanish within short window
                 if (rev.timestamp - born_ts).days < vandalism_window_days:
                     continue
-                tid = source_to_id.get(t)
+                source_to_id.get(t)
                 result.append(Lifetime(
                     source_id=src_id,
                     source_title=src.title,

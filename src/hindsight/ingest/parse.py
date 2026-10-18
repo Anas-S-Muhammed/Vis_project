@@ -39,7 +39,7 @@ def extract_links(text: str) -> list[str]:
 
 
 def _parse_ts(s: str) -> datetime:
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+    return datetime.fromisoformat(s)
 
 
 def iter_pages(path: str) -> Iterable[Page]:
