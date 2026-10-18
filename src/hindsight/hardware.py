@@ -2,17 +2,18 @@
 
 import json
 import platform
+import subprocess
 from pathlib import Path
 
 
 def detect():
     hw = {"platform": platform.platform()}
     try:
-        out = __import__("subprocess").run(
+        out = subprocess.run(
             ["systeminfo"], capture_output=True, text=True, timeout=10, shell=True
         )
         hw["raw"] = out.stdout[-2000:] if out.stdout else ""
-    except Exception as e:
+    except (OSError, subprocess.SubprocessError) as e:
         hw["raw"] = str(e)
     hw_path = Path("results") / "hardware.json"
     hw_path.parent.mkdir(exist_ok=True)
