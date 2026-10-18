@@ -12,6 +12,15 @@ from hindsight.contracts.models import ArticleDetail, HealthStatus, PredictionLi
 app = FastAPI(title="HINDSIGHT API")
 
 
+@app.middleware("http")
+async def strip_api_prefix(request, call_next):
+    """Allow the same /api/* URL to work through Vercel and local nginx."""
+    path = request.scope["path"]
+    if path.startswith("/api/"):
+        request.scope["path"] = path[4:]
+    return await call_next(request)
+
+
 @app.get("/health")
 def health() -> dict:
     return HealthStatus().model_dump()

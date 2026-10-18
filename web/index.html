@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0b0d10" />
 <title>HINDSIGHT</title>
 <style>
   :root {
@@ -14,27 +15,31 @@
     --grid: 8px;
   }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family: "EB Garamond", serif; }
-  #map { position:fixed; inset:0; }
-  .panel { position:fixed; right:16px; top:16px; width:320px; padding:16px; background:rgba(11,13,16,0.85); border:1px solid #222; }
+  #map { position:fixed; inset:0; width:100%; height:100%; }
+  .panel { position:fixed; right:16px; top:16px; width:min(360px, calc(100vw - 64px)); padding:16px; background:rgba(11,13,16,0.92); border:1px solid #39352c; }
   .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+  .muted { color:var(--muted); }
+  label,input,button { font:inherit; }
+  input,button { box-sizing:border-box; padding:8px; color:var(--fg); background:#15181d; border:1px solid #39352c; }
+  button { cursor:pointer; }
+  #article { min-height:4em; }
+  #status { color:var(--muted); }
 </style>
 </head>
 <body>
   <canvas id="map"></canvas>
   <aside class="panel">
     <h1>HINDSIGHT</h1>
-    <p class="mono">2D distance is an approximation. Layout fidelity: not measured.</p>
+    <p id="health" class="mono">Connecting to API…</p>
+    <p id="sb" class="mono">Loading scoreboard…</p>
+    <p class="muted">2D distance is an approximation. Layout fidelity: not measured.</p>
+    <form id="article-form">
+      <label for="article-id">Look up an article by page ID</label>
+      <div><input id="article-id" type="number" min="1" value="1" required><button>Load</button></div>
+    </form>
+    <section id="article" aria-live="polite"></section>
+    <p id="status" role="status"></p>
   </aside>
-  <script>
-    const c = document.getElementById("map");
-    const ctx = c.getContext("2d");
-    function resize(){ c.width=innerWidth; c.height=innerHeight; draw(); }
-    function draw(){
-      ctx.fillStyle="#0b0d10"; ctx.fillRect(0,0,c.width,c.height);
-      ctx.fillStyle="#c9a227";
-      for(let i=0;i<2000;i++){ ctx.fillRect(Math.random()*c.width, Math.random()*c.height, 1.5,1.5); }
-    }
-    addEventListener("resize", resize); resize();
-  </script>
+  <script src="/hindsight.js" defer></script>
 </body>
 </html>

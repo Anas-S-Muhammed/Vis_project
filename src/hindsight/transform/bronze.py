@@ -82,21 +82,45 @@ def build_bronze(dump_path: str | Path, out_dir: str | Path, workers: int = 1) -
     """Parse a dump into bronze link-event Parquet. Returns the output directory."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    events = list(iter_link_events(iter_pages(str(dump_path))))
-    table = pa.Table.from_pylist(events, schema=BRONZE_SCHEMA)
-    pq.write_table(table, out_dir / "link_events.parquet")
+    # Stream bounded batches; Wikipedia dumps are too large to materialize in
+    # memory. `workers` remains accepted for config compatibility; parsing is
+    # currently sequential so the output stays deterministic and bounded.
+    del workers
+    partitioned_dir = out_dir / "partitioned"
+    partitioned_dir.mkdir(exist_ok=True)
+    for old_partition in partitioned_dir.glob("year=*.parquet"):
+        old_partition.unlink()
 
-    # Partitioned copy by year for downstream time-windowed filtering.
-    part_dir = out_dir / "partitioned"
-    part_dir.mkdir(exist_ok=True)
-    df = table.to_pandas()
-    df["year"] = df["revision_timestamp"].dt.year
-    for year, sub in df.groupby("year"):
-        sub = sub.drop(columns=["year"])
-        pq.write_table(
-            pa.Table.from_pandas(sub, preserve_index=False),
-            part_dir / f"year={year}.parquet",
-        )
+    batch: list[dict] = []
+    partition_writers: dict[int, pq.ParquetWriter] = {}
+    main_writer = pq.ParquetWriter(out_dir / "link_events.parquet", BRONZE_SCHEMA)
+
+    def flush(rows: list[dict]) -> None:
+        if not rows:
+            return
+        table = pa.Table.from_pylist(rows, schema=BRONZE_SCHEMA)
+        main_writer.write_table(table)
+        by_year: dict[int, list[dict]] = {}
+        for row in rows:
+            by_year.setdefault(row["revision_timestamp"].year, []).append(row)
+        for year, year_rows in by_year.items():
+            writer = partition_writers.get(year)
+            if writer is None:
+                writer = pq.ParquetWriter(partitioned_dir / f"year={year}.parquet", BRONZE_SCHEMA)
+                partition_writers[year] = writer
+            writer.write_table(pa.Table.from_pylist(year_rows, schema=BRONZE_SCHEMA))
+
+    for event in iter_link_events(iter_pages(str(dump_path))):
+        batch.append(event)
+        if len(batch) >= 10_000:
+            flush(batch)
+            batch.clear()
+    flush(batch)
+    main_writer.close()
+    for writer in partition_writers.values():
+        writer.close()
+
+    # Keep the partition directory ready for downstream year filtering.
     return out_dir
 
 
